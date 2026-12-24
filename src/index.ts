@@ -35,6 +35,13 @@ declare module "nitropack/types" {
 const nitroOpenAPISchemas: NitroModule = {
   name: "nitro-openapi-schemas",
   setup(nitro) {
+    // Nuxt 4.7+ switches to Nitro v3 when `nitro` is installed; this line only
+    // knows nitropack's internals, so fail with a fix instead of a broken build.
+    if ("routing" in nitro) {
+      throw new Error(
+        "nitro-openapi-schemas 2.x targets Nitro v2 (nitropack), but this app runs Nitro v3. Install nitro-openapi-schemas@latest (3.x).",
+      );
+    }
     const options = nitro.options.openAPISchemas || {};
     const specRoute = options.route || "/_openapi.json";
 

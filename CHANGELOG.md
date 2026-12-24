@@ -8,6 +8,17 @@ Nuxt 4 (`nitro-v2` dist-tag).
 
 ## [Unreleased]
 
+### Fixed
+
+- In a Nuxt 4.7+ app with `nitro` installed (Nitro v3), the build broke with
+  an unrelated `#nitro-internal-virtual` error. The module now stops with a
+  message pointing to the 3.x line.
+
+### Changed
+
+- Tested against Nuxt 4.7.1, nitropack 2.14.0 and Nuxt `5.0.0-alpha.1` with
+  `nitropack`.
+
 ## [2.0.1] - 2026-11-15
 
 ### Fixed

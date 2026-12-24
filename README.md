@@ -17,9 +17,11 @@ Zod / Valibot / ArkType schema
   → openapi.json             written after `nitro build`, ready for SDK codegen
 ```
 
-- This is the Nitro v2 and Nuxt 4 line: `nitropack` 2.x and h3 1.x, published
-  as 2.x under the `nitro-v2` dist-tag from the branch of the same name. Nitro v3 users
-  want the [`main` branch](https://github.com/oumarbarry/nitro-openapi-schemas/tree/main) and the `latest` tag.
+- This is the Nitro v2 line: `nitropack` 2.x and h3 1.x, published as 2.x
+  under the `nitro-v2` dist-tag from the branch of the same name. It covers
+  Nuxt 4 by default and Nuxt 5 with `nitropack` installed. Apps on Nitro v3
+  (Nuxt 5 by default, Nuxt 4.7+ with `nitro` in `package.json`) want the
+  [`main` branch](https://github.com/oumarbarry/nitro-openapi-schemas/tree/main) and the `latest` tag.
 - Zod 4.2+, ArkType 2.1.28+, and Valibot through `@valibot/to-json-schema`
   1.5+, via [Standard JSON Schema](https://github.com/standard-schema/standard-schema/pull/134).
   Bring the one you use; none is installed for you.
