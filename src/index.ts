@@ -43,7 +43,9 @@ const nitroOpenAPISchemas: NitroModule = {
             h.route &&
             h.route !== specRoute &&
             !h.route.startsWith("/_") &&
-            typeof h.handler === "string",
+            typeof h.handler === "string" &&
+            // the SSR renderer (Nuxt's catch-all page handler) is not an API route
+            h.handler !== nitro.options.renderer?.handler,
         );
       const files = [...new Set(entries.map((h) => h.handler as string))];
       return [

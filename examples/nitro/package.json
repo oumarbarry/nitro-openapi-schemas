@@ -9,8 +9,7 @@
     "sdk": "npx -y openapi-typescript openapi.json -o sdk.d.ts"
   },
   "dependencies": {
-    "h3": "^2.0.8",
-    "nitro": "^3.0.261103-rc",
+    "nitro": "^3.0.26122300",
     "nitro-openapi-schemas": "file:../..",
     "zod": "^4.6.7"
   }

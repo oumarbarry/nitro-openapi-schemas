@@ -17,8 +17,9 @@ Zod / Valibot / ArkType schema
   → openapi.json             written after `nitro build`, ready for SDK codegen
 ```
 
-- Nitro v3 and h3 v2, published as 3.x under the `latest` tag. Nitro v2 and
-  Nuxt 4 have their own line, see [below](#nitro-v2-and-nuxt-4).
+- Nitro v3 and h3 v2, published as 3.x under the `latest` tag. Works in Nuxt
+  when it runs Nitro v3. Nitro v2 has its own line, see
+  [below](#nuxt-and-nitro-v2).
 - Zod 4.2+, ArkType 2.1.28+, and Valibot through `@valibot/to-json-schema`
   1.5+, via [Standard JSON Schema](https://github.com/standard-schema/standard-schema/pull/134).
   Bring the one you use; none is installed for you.
@@ -108,12 +109,22 @@ bun run openapi   # nitro build, boot the output, write openapi.json
 bun run sdk       # openapi-typescript openapi.json -o sdk.d.ts
 ```
 
-## Nitro v2 and Nuxt 4
+## Nuxt and Nitro v2
 
-The `nitro-v2` dist-tag targets `nitropack` 2.x and h3 1.x, which is what Nuxt 4
-ships. h3 1.x has no `defineValidatedHandler`, so that line provides one at
-`nitro-openapi-schemas/h3`. Install with `bun add nitro-openapi-schemas@nitro-v2`
-and read the [`nitro-v2` branch](https://github.com/oumarbarry/nitro-openapi-schemas/tree/nitro-v2) README.
+Pick the line from the Nitro your app runs, not from the Nuxt version:
+
+| Your app                                                   | Nitro | Install                                |
+| ---------------------------------------------------------- | ----- | -------------------------------------- |
+| Nitro v3, Nuxt 5, Nuxt 4.7+ with `nitro` in `package.json` | v3    | `nitro-openapi-schemas` (3.x)          |
+| Nuxt 4 (default), Nuxt 5 with `nitropack`, Nitro v2        | v2    | `nitro-openapi-schemas@nitro-v2` (2.x) |
+
+In Nuxt, register the module under `nitro.modules` and write routes with
+`defineValidatedHandler` from `nitro/h3`.
+
+The 2.x line targets `nitropack` 2.x and h3 1.x. h3 1.x has no
+`defineValidatedHandler`, so that line provides one at
+`nitro-openapi-schemas/h3`. See the
+[`nitro-v2` branch](https://github.com/oumarbarry/nitro-openapi-schemas/tree/nitro-v2) README.
 
 ## How it works
 
