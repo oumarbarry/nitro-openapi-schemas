@@ -21,7 +21,7 @@ Zod / Valibot / ArkType schema
   under the `nitro-v2` dist-tag from the branch of the same name. It covers
   Nuxt 4 by default and Nuxt 5 with `nitropack` installed. Apps on Nitro v3
   (Nuxt 5 by default, Nuxt 4.7+ with `nitro` in `package.json`) want the
-  [`main` branch](https://github.com/oumarbarry/nitro-openapi-schemas/tree/main) and the `latest` tag.
+  [`main` branch](https://github.com/oumarbarry/nitro-openapi-schemas/tree/main) and the `nitro-v3` tag.
 - Zod 4.2+, ArkType 2.1.28+, and Valibot through `@valibot/to-json-schema`
   1.5+, via [Standard JSON Schema](https://github.com/standard-schema/standard-schema/pull/134).
   Bring the one you use; none is installed for you.
@@ -129,8 +129,8 @@ bun run sdk       # openapi-typescript openapi.json -o sdk.d.ts
 
 ## Nitro v3
 
-The `latest` dist-tag targets Nitro v3 and h3 v2, where `defineValidatedHandler`
-comes from `nitro/h3` itself. Install with `bun add nitro-openapi-schemas` and
+The `nitro-v3` dist-tag (also `latest`) targets Nitro v3 and h3 v2, where `defineValidatedHandler`
+comes from `nitro/h3` itself. Install with `bun add nitro-openapi-schemas@nitro-v3` and
 read the [`main` branch](https://github.com/oumarbarry/nitro-openapi-schemas) README.
 
 ## How it works

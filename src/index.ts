@@ -39,7 +39,7 @@ const nitroOpenAPISchemas: NitroModule = {
     // knows nitropack's internals, so fail with a fix instead of a broken build.
     if ("routing" in nitro) {
       throw new Error(
-        "nitro-openapi-schemas 2.x targets Nitro v2 (nitropack), but this app runs Nitro v3. Install nitro-openapi-schemas@latest (3.x).",
+        "nitro-openapi-schemas 2.x targets Nitro v2 (nitropack), but this app runs Nitro v3. Install nitro-openapi-schemas@nitro-v3.",
       );
     }
     const options = nitro.options.openAPISchemas || {};
