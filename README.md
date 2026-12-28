@@ -17,7 +17,7 @@ Zod / Valibot / ArkType schema
   → openapi.json             written after `nitro build`, ready for SDK codegen
 ```
 
-- Nitro v3 and h3 v2, published as 3.x under the `latest` tag. Works in Nuxt
+- Nitro v3 and h3 v2, published as 3.x under the `nitro-v3` tag (also `latest`). Works in Nuxt
   when it runs Nitro v3. Nitro v2 has its own line, see
   [below](#nuxt-and-nitro-v2).
 - Zod 4.2+, ArkType 2.1.28+, and Valibot through `@valibot/to-json-schema`
@@ -29,7 +29,7 @@ Zod / Valibot / ArkType schema
 ## Install
 
 ```sh
-bun add nitro-openapi-schemas   # or npm, pnpm
+bun add nitro-openapi-schemas@nitro-v3   # or npm, pnpm
 ```
 
 ## Usage
@@ -115,7 +115,7 @@ Pick the line from the Nitro your app runs, not from the Nuxt version:
 
 | Your app                                                   | Nitro | Install                                |
 | ---------------------------------------------------------- | ----- | -------------------------------------- |
-| Nitro v3, Nuxt 5, Nuxt 4.7+ with `nitro` in `package.json` | v3    | `nitro-openapi-schemas` (3.x)          |
+| Nitro v3, Nuxt 5, Nuxt 4.7+ with `nitro` in `package.json` | v3    | `nitro-openapi-schemas@nitro-v3` (3.x) |
 | Nuxt 4 (default), Nuxt 5 with `nitropack`, Nitro v2        | v2    | `nitro-openapi-schemas@nitro-v2` (2.x) |
 
 In Nuxt, register the module under `nitro.modules` and write routes with
