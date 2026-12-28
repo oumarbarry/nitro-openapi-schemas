@@ -36,6 +36,14 @@ const nitroOpenAPISchemas: NitroModule = {
     const specRoute = options.route || "/_openapi.json";
 
     nitro.options.virtual["#nitro-openapi-schemas"] = () => {
+      // Catch-all handlers that are not API routes: the SSR renderer (Nuxt's
+      // page handler) and the server entry (a Hono, Elysia or Express app,
+      // documented by that framework's own OpenAPI tooling, not by h3 schemas).
+      const entry = nitro.options.serverEntry;
+      const skip = new Set([
+        nitro.options.renderer?.handler,
+        typeof entry === "object" ? entry?.handler : entry,
+      ]);
       const entries = Object.values(nitro.routing.routes.routes)
         .flatMap((r) => r.data)
         .filter(
@@ -44,8 +52,7 @@ const nitroOpenAPISchemas: NitroModule = {
             h.route !== specRoute &&
             !h.route.startsWith("/_") &&
             typeof h.handler === "string" &&
-            // the SSR renderer (Nuxt's catch-all page handler) is not an API route
-            h.handler !== nitro.options.renderer?.handler,
+            !skip.has(h.handler),
         );
       const files = [...new Set(entries.map((h) => h.handler as string))];
       return [

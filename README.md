@@ -141,6 +141,10 @@ The trade-off: routes imported by the spec route are no longer lazy-loaded.
 
 ## Limitations
 
+- Only routes written with h3 are documented: files in `routes/` (or
+  `server/api/` in Nuxt) and `handlers` entries. A Hono, Elysia or Express app
+  mounted as Nitro's server entry keeps working but is left out of the spec;
+  use that framework's own OpenAPI tooling for it.
 - JSON request bodies only. Cookie parameters and other content types are not
   described.
 - One HTTP method per route file, as in Nitro's file routing.

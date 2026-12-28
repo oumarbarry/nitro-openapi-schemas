@@ -13,6 +13,9 @@ Nuxt 4 (`nitro-v2` dist-tag).
 - In Nuxt on Nitro v3 (Nuxt 5, or Nuxt 4.7 with `nitro` installed), the
   spec listed Nuxt's page renderer as a `/{*param1}` operation. The SSR
   renderer is now skipped.
+- An app mounted as Nitro's server entry (Hono, Elysia, Express) showed up as
+  a `/{*param1}` operation. It is now left out of the spec; its routes keep
+  working.
 - Nuxt flagged the module as Nitro v2 code (`NUXT_B9003`) because its spec
   route imported bare `h3`. It now imports from `nitro/h3`.
 
