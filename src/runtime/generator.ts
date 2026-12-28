@@ -172,6 +172,21 @@ function rewriteDefsRefs(node: any): any {
   return node;
 }
 
+// By default Zod and Valibot throw on what JSON Schema cannot express
+// (z.date(), z.bigint(), transforms, v.creditCard()...), and one such field
+// would fail the whole document. Document those fields loosely instead.
+const LIBRARY_OPTIONS: Record<string, unknown> = {
+  zod: {
+    unrepresentable: "any",
+    override: (ctx: any) => {
+      const type = ctx.zodSchema._zod.def.type;
+      if (type === "date") Object.assign(ctx.jsonSchema, { type: "string", format: "date-time" });
+      if (type === "bigint") Object.assign(ctx.jsonSchema, { type: "integer", format: "int64" });
+    },
+  },
+  valibot: { errorMode: "ignore" },
+};
+
 async function convert(
   schema: StandardSchema,
   io: "input" | "output",
@@ -182,7 +197,10 @@ async function convert(
   // schemas expose ~standard.jsonSchema.{input,output} directly, no vendor
   // dispatch needed. Zod 4.2+ and ArkType 2.1.28+ implement it natively.
   if (std.jsonSchema) {
-    const json = std.jsonSchema[io]({ target: "draft-2020-12" });
+    const json = std.jsonSchema[io]({
+      target: "draft-2020-12",
+      libraryOptions: LIBRARY_OPTIONS[std.vendor],
+    });
     delete json.$schema;
     return { json, name: schemaId(schema, std.vendor) };
   }
