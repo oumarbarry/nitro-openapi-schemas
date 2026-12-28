@@ -8,6 +8,20 @@ Nuxt 4 (`nitro-v2` dist-tag).
 
 ## [Unreleased]
 
+## [3.0.4] - 2026-12-28
+
+### Fixed
+
+- With rolldown 1.6+ (the default in Nuxt 5), the build printed one
+  `INEFFECTIVE_DYNAMIC_IMPORT` warning per route, because the spec imports
+  route handlers directly. These warnings are now dropped; the trade-off is
+  documented under How it works.
+
+### Changed
+
+- README: Nuxt setup snippet, and which `defineValidatedHandler` import to use
+  on each line.
+
 ## [3.0.3] - 2026-12-28
 
 ### Fixed
@@ -71,7 +85,8 @@ First release of the Nitro v3 line.
 - Example Nitro app with a script that boots the built server and writes
   `openapi.json` for SDK generation.
 
-[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.3...HEAD
+[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.4...HEAD
+[3.0.4]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.3...v3.0.4
 [3.0.3]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.2...v3.0.3
 [3.0.2]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.1...v3.0.2
 [3.0.1]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.0...v3.0.1
