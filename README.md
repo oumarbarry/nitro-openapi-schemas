@@ -118,8 +118,23 @@ Pick the line from the Nitro your app runs, not from the Nuxt version:
 | Nitro v3, Nuxt 5, Nuxt 4.7+ with `nitro` in `package.json` | v3    | `nitro-openapi-schemas@nitro-v3` (3.x) |
 | Nuxt 4 (default), Nuxt 5 with `nitropack`, Nitro v2        | v2    | `nitro-openapi-schemas@nitro-v2` (2.x) |
 
-In Nuxt, register the module under `nitro.modules` and write routes with
-`defineValidatedHandler` from `nitro/h3`.
+In Nuxt, register the module under `nitro`:
+
+```ts
+// nuxt.config.ts
+import openAPISchemas from "nitro-openapi-schemas";
+
+export default defineNuxtConfig({
+  nitro: {
+    modules: [openAPISchemas],
+    openAPISchemas: { info: { title: "My API", version: "1.0.0" } },
+  },
+});
+```
+
+Routes in `server/api/` are written as above, with `defineValidatedHandler`
+from `nitro/h3` on Nitro v3, or from `nitro-openapi-schemas/h3` on the 2.x
+line.
 
 The 2.x line targets `nitropack` 2.x and h3 1.x. h3 1.x has no
 `defineValidatedHandler`, so that line provides one at

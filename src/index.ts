@@ -81,6 +81,22 @@ const nitroOpenAPISchemas: NitroModule = {
       ];
     }
 
+    // The static imports above make rolldown warn once per route that its lazy
+    // import is ineffective (INEFFECTIVE_DYNAMIC_IMPORT). That is the documented
+    // trade-off, so drop those warnings instead of flooding the build output.
+    nitro.options.rolldownConfig ||= {};
+    nitro.options.rolldownConfig.plugins = [
+      ...[nitro.options.rolldownConfig.plugins || []].flat(),
+      {
+        name: "nitro-openapi-schemas:quiet",
+        onLog: (_level, log) =>
+          !(
+            log.code === "INEFFECTIVE_DYNAMIC_IMPORT" &&
+            log.message.includes("#nitro-openapi-schemas")
+          ),
+      },
+    ];
+
     nitro.options.handlers.push({
       route: specRoute,
       // extensionless: resolves to runtime/route.ts in dev, runtime/route.mjs when built
