@@ -8,8 +8,7 @@ export default defineConfig({
     info: {
       title: "Payments API",
       version: "1.0.0",
-      description:
-        "Schema-driven OpenAPI generated at runtime from h3 defineValidatedHandler schemas.",
+      description: "Schema-driven OpenAPI generated from h3 defineValidatedHandler schemas.",
     },
   },
 });

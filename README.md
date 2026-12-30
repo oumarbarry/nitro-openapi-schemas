@@ -7,14 +7,14 @@
 Schema-driven OpenAPI for [Nitro](https://nitro.build). The Zod, Valibot or
 ArkType schema that validates a route at runtime also documents it: every
 handler with `validate` schemas or `meta.openAPI` ends up in `/_openapi.json`,
-with a Scalar UI at `/_scalar`. Nothing is declared twice and nothing is
-extracted from source at build time.
+with a Scalar UI at `/_scalar`. Nothing is declared twice: `nitro build`
+loads the real handlers once and writes the spec as a static file.
 
 ```
 Zod / Valibot / ArkType schema
   → defineValidatedHandler   validates the request
   → /_openapi.json           OpenAPI 3.1, generated from the same schemas
-  → openapi.json             written after `nitro build`, ready for SDK codegen
+                             written by `nitro build`, ready for SDK codegen
 ```
 
 - Nitro v3 and h3 v2, published as 3.x under the `nitro-v3` tag (also `latest`). Works in Nuxt
@@ -45,8 +45,10 @@ export default defineConfig({
   modules: [openAPISchemas],
   openAPISchemas: {
     info: { title: "Payments API", version: "1.0.0" },
+    // servers: [{ url: "https://api.example.com" }],
     // route: "/_openapi.json",  // default
     // scalar: true,             // default, Scalar UI at /_scalar
+    // mode: "build",            // default, see below
   },
 });
 ```
@@ -98,16 +100,20 @@ parameter per property.
 
 ### The spec as a build artifact
 
-The spec is generated at runtime from the handlers in the bundle, so getting it
-as a file means booting the built server once and saving the response.
-[examples/nitro/scripts/emit-openapi.mjs](examples/nitro/scripts/emit-openapi.mjs)
-does exactly that, and `openapi-typescript` turns the result into a typed
-client:
+`nitro build` prerenders the spec to `.output/public/_openapi.json`, served
+as a static file in production. Point any OpenAPI generator at it, for a
+TypeScript, Go or Python SDK. The example copies it to `openapi.json` and runs
+`openapi-typescript`:
 
 ```sh
-bun run openapi   # nitro build, boot the output, write openapi.json
+bun run openapi   # nitro build, copy .output/public/_openapi.json to openapi.json
 bun run sdk       # openapi-typescript openapi.json -o sdk.d.ts
 ```
+
+Set `servers` so generated clients know the API's base URL; a prerendered spec
+has none by default. With `mode: "runtime"`, the server generates the spec on
+the first request instead, using that request's origin as the server URL.
+`nitro dev` always works that way.
 
 ## Nuxt and Nitro v2
 
@@ -143,16 +149,20 @@ The 2.x line targets `nitropack` 2.x and h3 1.x. h3 1.x has no
 
 ## How it works
 
-The module emits a virtual module that imports every scanned route handler
-directly, bypassing Nitro's lazy wrappers, because h3's `defineValidatedHandler`
-and `defineHandler` assign the definition, `validate` schemas and `meta`
-included, onto the handler function. The spec route reads those live objects,
+h3's `defineValidatedHandler` and `defineHandler` assign the definition,
+`validate` schemas and `meta` included, onto the handler function. The module
+emits a virtual module that imports every scanned route handler directly,
+bypassing Nitro's lazy wrappers, and a spec route reads those live objects. It
 converts each schema through `~standard.jsonSchema` (or wraps it with
-`@valibot/to-json-schema` when the library does not expose that yet), hoists
-named schemas and Zod's nested `$defs` into `components/schemas`, and caches
-the document after the first request.
+`@valibot/to-json-schema` when the library does not expose that yet) and
+hoists named schemas and Zod's nested `$defs` into `components/schemas`.
 
-The trade-off: routes imported by the spec route are no longer lazy-loaded.
+In build mode, only Nitro's prerenderer, a separate build that runs once during
+`nitro build`, contains that spec route. It writes the spec to the public
+output, so the production server keeps lazy-loaded routes and ships no
+generator. In runtime mode and in dev, the server itself contains the spec
+route, imports every route up front, and caches the spec after the first
+request.
 
 ## Limitations
 
@@ -165,8 +175,12 @@ The trade-off: routes imported by the spec route are no longer lazy-loaded.
 - One HTTP method per route file, as in Nitro's file routing.
 - Header parameter names are emitted as written in the schema, without case
   normalization.
-- The document is cached after the first request. In dev, restart the server
+- In dev, the spec is cached after the first request: restart the server
   after changing a schema in a route that was already loaded.
+- Fields JSON Schema cannot express (`z.date()`, `z.bigint()`, transforms,
+  Valibot actions such as `creditCard()`) are documented loosely: dates as
+  `date-time` strings, bigints as `int64` integers, the rest without
+  constraints.
 - Response schemas go in `meta.openAPI.responses[status].schema`, since h3's
   `validate` has no `response` field.
 
