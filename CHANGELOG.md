@@ -8,6 +8,32 @@ Nuxt 4 (`nitro-v2` dist-tag).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-30
+
+### Added
+
+- `mode` option. `build` (the new default) prerenders the spec during
+  `nitro build` to `.output/public/_openapi.json`. The production server then
+  serves it as a static file: routes stay lazy-loaded and the generator is not
+  bundled. `runtime` keeps the previous behavior. `nitro dev` always generates
+  the spec at runtime. Thanks @sandros94 for pointing at the cost.
+- `servers` option, written to the spec's `servers` list.
+
+### Fixed
+
+- A single field JSON Schema cannot express (`z.date()`, `z.bigint()`, Zod
+  transforms, Valibot actions such as `creditCard()`) made `/_openapi.json`
+  answer 500. Dates are now documented as `date-time` strings, bigints as
+  `int64` integers, the rest without constraints.
+
+### Changed
+
+- The spec has no `servers` entry unless the option sets one. It used to take
+  the origin of the first request, read from its `Host` header, and cache it
+  for every client.
+- The example's `openapi` script copies the prerendered spec instead of booting
+  the built server.
+
 ## [3.0.4] - 2026-12-28
 
 ### Fixed
@@ -85,7 +111,8 @@ First release of the Nitro v3 line.
 - Example Nitro app with a script that boots the built server and writes
   `openapi.json` for SDK generation.
 
-[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.4...HEAD
+[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.4...v3.1.0
 [3.0.4]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.3...v3.0.4
 [3.0.3]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.2...v3.0.3
 [3.0.2]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.1...v3.0.2
