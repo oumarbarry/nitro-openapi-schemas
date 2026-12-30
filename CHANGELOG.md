@@ -16,6 +16,8 @@ Nuxt 4 (`nitro-v2` dist-tag).
   transforms, Valibot actions such as `creditCard()`) made `/_openapi.json`
   answer 500. Dates are now documented as `date-time` strings, bigints as
   `int64` integers, the rest without constraints.
+- The spec no longer has a `servers` entry. It used to take the origin of the
+  first request, read from its `Host` header, and cache it for every client.
 
 ## [2.0.2] - 2026-12-28
 
