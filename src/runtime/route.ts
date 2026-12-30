@@ -6,12 +6,7 @@ import { toOpenAPIDocument, type RouteEntry } from "./generator.ts";
 
 let cached: Promise<Record<string, any>> | undefined;
 
-export default defineHandler((event) => {
-  // Without a configured servers list, the first request's origin is used at
-  // runtime. A prerendered spec leaves it out: its origin is the build's
-  // throwaway server, and OpenAPI then resolves paths against the spec's URL.
-  const servers =
-    config.servers ??
-    ((import.meta as any).prerender ? undefined : [{ url: new URL(event.req.url).origin }]);
-  return (cached ??= toOpenAPIDocument(routes as RouteEntry[], { info: config.info, servers }));
-});
+// servers comes from config only. A request-derived origin (Host header) would
+// be cached for every client. Without servers, OpenAPI resolves paths against
+// the URL the spec was loaded from.
+export default defineHandler(() => (cached ??= toOpenAPIDocument(routes as RouteEntry[], config)));

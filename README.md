@@ -110,10 +110,10 @@ bun run openapi   # nitro build, copy .output/public/_openapi.json to openapi.js
 bun run sdk       # openapi-typescript openapi.json -o sdk.d.ts
 ```
 
-Set `servers` so generated clients know the API's base URL; a prerendered spec
-has none by default. With `mode: "runtime"`, the server generates the spec on
-the first request instead, using that request's origin as the server URL.
-`nitro dev` always works that way.
+Set `servers` so generated clients know the API's base URL; without it the
+spec has no `servers` entry and clients resolve paths against the spec's own
+URL. With `mode: "runtime"`, the server generates the spec on the first request
+instead. `nitro dev` always works that way.
 
 ## Nuxt and Nitro v2
 
