@@ -8,6 +8,15 @@ Nuxt 4 (`nitro-v2` dist-tag).
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-30
+
+### Fixed
+
+- A single field JSON Schema cannot express (`z.date()`, `z.bigint()`, Zod
+  transforms, Valibot actions such as `creditCard()`) made `/_openapi.json`
+  answer 500. Dates are now documented as `date-time` strings, bigints as
+  `int64` integers, the rest without constraints.
+
 ## [2.0.2] - 2026-12-28
 
 ### Fixed
@@ -64,7 +73,8 @@ First release of the Nitro v2 and Nuxt 4 line (`nitropack` 2.x, h3 1.x).
 - Example Nitro app and example Nuxt 4 app, each with a script that boots the
   built server and writes `openapi.json` for SDK generation.
 
-[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.2...nitro-v2
+[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.3...nitro-v2
+[2.0.3]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/oumarbarry/nitro-openapi-schemas/releases/tag/v2.0.0

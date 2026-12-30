@@ -156,6 +156,10 @@ Nuxt's catch-all renderer (`/**`) is left out of the import for that reason.
   normalization.
 - The document is cached after the first request. In dev, restart the server
   after changing a schema in a route that was already loaded.
+- Fields JSON Schema cannot express (`z.date()`, `z.bigint()`, transforms,
+  Valibot actions such as `creditCard()`) are documented loosely: dates as
+  `date-time` strings, bigints as `int64` integers, the rest without
+  constraints.
 - Response schemas go in `meta.openAPI.responses[status].schema`, since h3's
   `validate` has no `response` field.
 
