@@ -1,0 +1,60 @@
+# Publishes to npm when a version tag is pushed, through npm trusted publishing
+# (OIDC): no npm token, provenance attached automatically.
+# v2.x tags (nitro-v2 branch) go to the `nitro-v2` dist-tag. Other majors go to
+# `latest` plus `nitro-v<major>`.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # GitHub release
+  id-token: write # npm trusted publishing
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      # trusted publishing needs npm 11.5.1+, dist-tags over OIDC 11.21+
+      - run: npm install -g npm@latest
+
+      - name: Check the tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != package.json $version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "MAJOR=${version%%.*}" >> "$GITHUB_ENV"
+
+      # same checks as ci.yml
+      - run: bun install
+      - run: bun install --force
+      - run: bun run check
+      - run: bun run build
+      - run: bunx publint
+      - run: bun run openapi
+      - run: npm run openapi:nuxt4 --if-present
+
+      - name: Publish
+        run: |
+          if [ "$MAJOR" = "2" ]; then
+            npm publish --tag nitro-v2
+          else
+            npm publish
+            npm dist-tag add "nitro-openapi-schemas@$VERSION" "nitro-v$MAJOR"
+          fi
+
+      - name: GitHub release from the changelog entry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {if (f) exit} f' CHANGELOG.md > notes.md
+          latest=$([ "$MAJOR" = "2" ] && echo false || echo true)
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --latest=$latest
