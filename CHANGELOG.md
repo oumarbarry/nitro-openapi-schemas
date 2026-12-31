@@ -8,6 +8,13 @@ Nuxt 4 (`nitro-v2` dist-tag).
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-31
+
+### Changed
+
+- ArkType `Date` fields are documented as `date-time` strings, like Zod's.
+- README: how to adjust a field's JSON Schema with each library's own metadata.
+
 ## [3.1.0] - 2026-12-30
 
 ### Added
@@ -111,7 +118,8 @@ First release of the Nitro v3 line.
 - Example Nitro app with a script that boots the built server and writes
   `openapi.json` for SDK generation.
 
-[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.1...HEAD
+[3.1.1]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.4...v3.1.0
 [3.0.4]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.3...v3.0.4
 [3.0.3]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.2...v3.0.3

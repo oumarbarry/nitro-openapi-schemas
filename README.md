@@ -98,6 +98,23 @@ library has its own way to set it:
 Anonymous schemas are inlined. A query or header schema is flattened into one
 parameter per property.
 
+### Adjusting a field
+
+Each library's own metadata is merged into the field's JSON Schema, so a field
+can be documented differently right where it is declared, with no extra
+config:
+
+| Library | Override                                                                    |
+| ------- | --------------------------------------------------------------------------- |
+| Zod     | `z.date().meta({ type: "string", format: "date" })`                         |
+| ArkType | `type("string").configure({ format: "email", description: "Work email" })`  |
+| Valibot | `v.pipe(v.string(), v.creditCard(), v.metadata({ format: "credit-card" }))` |
+
+Fields JSON Schema cannot express (`z.date()`, `z.bigint()`, transforms,
+Valibot actions such as `creditCard()`) never fail the spec: dates become
+`date-time` strings, bigints `int64` integers, the rest is left without
+constraints unless you override it as above.
+
 ### The spec as a build artifact
 
 `nitro build` prerenders the spec to `.output/public/_openapi.json`, served
@@ -177,10 +194,6 @@ request.
   normalization.
 - In dev, the spec is cached after the first request: restart the server
   after changing a schema in a route that was already loaded.
-- Fields JSON Schema cannot express (`z.date()`, `z.bigint()`, transforms,
-  Valibot actions such as `creditCard()`) are documented loosely: dates as
-  `date-time` strings, bigints as `int64` integers, the rest without
-  constraints.
 - Response schemas go in `meta.openAPI.responses[status].schema`, since h3's
   `validate` has no `response` field.
 

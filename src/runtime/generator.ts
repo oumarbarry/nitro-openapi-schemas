@@ -185,6 +185,10 @@ const LIBRARY_OPTIONS: Record<string, unknown> = {
     },
   },
   valibot: { errorMode: "ignore" },
+  // ArkType does not throw, but documents Date as {}: align it with Zod.
+  arktype: {
+    fallback: { date: (ctx: any) => ({ ...ctx.base, type: "string", format: "date-time" }) },
+  },
 };
 
 async function convert(
