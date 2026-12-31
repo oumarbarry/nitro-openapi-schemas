@@ -65,7 +65,11 @@ export function defineValidatedHandler<
         await validatePart(validate.headers, getRequestHeaders(event), "headers");
       }
       if (validate?.body && event.method !== "GET" && event.method !== "HEAD") {
-        await validatePart(validate.body, await readBody(event), "body");
+        const body = await validatePart(validate.body, await readBody(event), "body");
+        // h3 v1 caches the parsed body here: store the validated value so a
+        // later readBody(event) gets it (unknown keys stripped, coercions
+        // applied), as h3 v2 does natively.
+        (event.node.req as any)[Symbol.for("h3ParsedBody")] = body;
       }
       return def.handler(event);
     },
@@ -73,7 +77,11 @@ export function defineValidatedHandler<
   return Object.assign(handler, { validate, meta });
 }
 
-async function validatePart(schema: StandardSchema, value: unknown, part: string): Promise<void> {
+async function validatePart(
+  schema: StandardSchema,
+  value: unknown,
+  part: string,
+): Promise<unknown> {
   const result = await schema["~standard"].validate(value);
   if (result.issues) {
     throw createError({
@@ -83,4 +91,5 @@ async function validatePart(schema: StandardSchema, value: unknown, part: string
       data: result.issues,
     });
   }
+  return result.value;
 }

@@ -31,10 +31,10 @@ export default defineValidatedHandler({
   handler: async (event) => {
     const body = await readBody(event);
     return {
+      ...body,
       id: crypto.randomUUID(),
       status: "pending" as const,
       createdAt: new Date().toISOString(),
-      ...body,
     };
   },
 });
