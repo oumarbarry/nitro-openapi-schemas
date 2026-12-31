@@ -5,9 +5,9 @@ import { toOpenAPIDocument, type RouteEntry } from "./generator.ts";
 
 let cached: Promise<Record<string, any>> | undefined;
 
-// No servers entry: a request-derived origin (Host header) would be cached for
-// every client. OpenAPI then resolves paths against the URL the spec was
-// loaded from.
+// servers comes from config only. A request-derived origin (Host header) would
+// be cached for every client. Without servers, OpenAPI resolves paths against
+// the URL the spec was loaded from.
 export default defineEventHandler(
-  () => (cached ??= toOpenAPIDocument(routes as RouteEntry[], { info: config.info })),
+  () => (cached ??= toOpenAPIDocument(routes as RouteEntry[], config)),
 );

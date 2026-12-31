@@ -8,6 +8,24 @@ Nuxt 4 (`nitro-v2` dist-tag).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-31
+
+### Added
+
+- `mode` option. `build` (the new default) prerenders the spec during the build
+  to `.output/public/_openapi.json`, in Nitro and in Nuxt. The production
+  server then serves it as a static file: routes stay lazy-loaded and the
+  generator is not bundled. `runtime` keeps the previous behavior. Dev always
+  generates the spec at runtime.
+- `servers` option, written to the spec's `servers` list.
+- README: how to adjust a field's JSON Schema with each library's own metadata.
+
+### Changed
+
+- ArkType `Date` fields are documented as `date-time` strings, like Zod's.
+- The examples' `openapi` scripts copy the prerendered spec instead of booting
+  the built server.
+
 ## [2.0.3] - 2026-12-30
 
 ### Fixed
@@ -75,7 +93,8 @@ First release of the Nitro v2 and Nuxt 4 line (`nitropack` 2.x, h3 1.x).
 - Example Nitro app and example Nuxt 4 app, each with a script that boots the
   built server and writes `openapi.json` for SDK generation.
 
-[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.3...nitro-v2
+[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.1.0...nitro-v2
+[2.1.0]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.3...v2.1.0
 [2.0.3]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.0...v2.0.1

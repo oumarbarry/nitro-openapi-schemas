@@ -7,14 +7,14 @@
 Schema-driven OpenAPI for [Nitro](https://nitro.build). The Zod, Valibot or
 ArkType schema that validates a route at runtime also documents it: every
 handler with `validate` schemas or `meta.openAPI` ends up in `/_openapi.json`,
-with a Scalar UI at `/_scalar`. Nothing is declared twice and nothing is
-extracted from source at build time.
+with a Scalar UI at `/_scalar`. Nothing is declared twice: the build loads
+the real handlers once and writes the spec as a static file.
 
 ```
 Zod / Valibot / ArkType schema
   → defineValidatedHandler   validates the request
   → /_openapi.json           OpenAPI 3.1, generated from the same schemas
-  → openapi.json             written after `nitro build`, ready for SDK codegen
+                             written by the build, ready for SDK codegen
 ```
 
 - This is the Nitro v2 line: `nitropack` 2.x and h3 1.x, published as 2.x
@@ -47,8 +47,10 @@ export default defineNitroConfig({
   modules: [openAPISchemas],
   openAPISchemas: {
     info: { title: "Payments API", version: "1.0.0" },
+    // servers: [{ url: "https://api.example.com" }],
     // route: "/_openapi.json",  // default
     // scalar: true,             // default, Scalar UI at /_scalar
+    // mode: "build",            // default, see below
   },
 });
 ```
@@ -114,18 +116,39 @@ library has its own way to set it:
 Anonymous schemas are inlined. A query or header schema is flattened into one
 parameter per property.
 
+### Adjusting a field
+
+Each library's own metadata is merged into the field's JSON Schema, so a field
+can be documented differently right where it is declared, with no extra
+config:
+
+| Library | Override                                                                    |
+| ------- | --------------------------------------------------------------------------- |
+| Zod     | `z.date().meta({ type: "string", format: "date" })`                         |
+| ArkType | `type("string").configure({ format: "email", description: "Work email" })`  |
+| Valibot | `v.pipe(v.string(), v.creditCard(), v.metadata({ format: "credit-card" }))` |
+
+Fields JSON Schema cannot express (`z.date()`, `z.bigint()`, transforms,
+Valibot actions such as `creditCard()`) never fail the spec: dates become
+`date-time` strings, bigints `int64` integers, the rest is left without
+constraints unless you override it as above.
+
 ### The spec as a build artifact
 
-The spec is generated at runtime from the handlers in the bundle, so getting it
-as a file means booting the built server once and saving the response.
-[examples/nitro/scripts/emit-openapi.mjs](examples/nitro/scripts/emit-openapi.mjs)
-does exactly that, and `openapi-typescript` turns the result into a typed
-client:
+The build prerenders the spec to `.output/public/_openapi.json`, served as a
+static file in production. Point any OpenAPI generator at it, for a
+TypeScript, Go or Python SDK. The example copies it to `openapi.json` and runs
+`openapi-typescript`:
 
 ```sh
-bun run openapi   # nitro build, boot the output, write openapi.json
+bun run openapi   # build, copy .output/public/_openapi.json to openapi.json
 bun run sdk       # openapi-typescript openapi.json -o sdk.d.ts
 ```
+
+Set `servers` so generated clients know the API's base URL; without it the
+spec has no `servers` entry and clients resolve paths against the spec's own
+URL. With `mode: "runtime"`, the server generates the spec on the first request
+instead. Dev always works that way.
 
 ## Nitro v3
 
@@ -135,17 +158,21 @@ read the [`main` branch](https://github.com/oumarbarry/nitro-openapi-schemas) RE
 
 ## How it works
 
-The module emits a virtual module that imports every scanned route handler
-directly, bypassing Nitro's lazy wrappers. `defineValidatedHandler` from
-`nitro-openapi-schemas/h3` assigns the `validate` schemas and `meta` onto the
-handler function, the same contract h3 v2 provides natively, so the spec route
-can read those live objects, convert each schema through `~standard.jsonSchema`
-(or wrap it with `@valibot/to-json-schema` when the library does not expose
-that yet), hoist named schemas and Zod's nested `$defs` into
-`components/schemas`, and cache the document after the first request.
+`defineValidatedHandler` from `nitro-openapi-schemas/h3` assigns the
+`validate` schemas and `meta` onto the handler function, the same contract h3
+v2 provides natively. The module emits a virtual module that imports every
+scanned route handler directly, bypassing Nitro's lazy wrappers, and a spec
+route reads those live objects. It converts each schema through
+`~standard.jsonSchema` (or wraps it with `@valibot/to-json-schema` when the
+library does not expose that yet) and hoists named schemas and Zod's nested
+`$defs` into `components/schemas`.
 
-The trade-off: routes imported by the spec route are no longer lazy-loaded.
-Nuxt's catch-all renderer (`/**`) is left out of the import for that reason.
+In build mode, only Nitro's prerenderer, a separate build that runs once during
+the build, contains that spec route. It writes the spec to the public output,
+so the production server keeps lazy-loaded routes and ships no generator. In
+runtime mode and in dev, the server itself contains the spec route, imports
+every route up front, and caches the spec after the first request. Nuxt's
+catch-all renderer (`/**`) is never imported.
 
 ## Limitations
 
@@ -154,12 +181,8 @@ Nuxt's catch-all renderer (`/**`) is left out of the import for that reason.
 - One HTTP method per route file, as in Nitro's file routing.
 - Header parameter names are emitted as written in the schema, without case
   normalization.
-- The document is cached after the first request. In dev, restart the server
+- In dev, the spec is cached after the first request: restart the server
   after changing a schema in a route that was already loaded.
-- Fields JSON Schema cannot express (`z.date()`, `z.bigint()`, transforms,
-  Valibot actions such as `creditCard()`) are documented loosely: dates as
-  `date-time` strings, bigints as `int64` integers, the rest without
-  constraints.
 - Response schemas go in `meta.openAPI.responses[status].schema`, since h3's
   `validate` has no `response` field.
 
