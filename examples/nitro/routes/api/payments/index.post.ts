@@ -18,10 +18,10 @@ export default defineValidatedHandler({
   handler: async (event) => {
     const body = await event.req.json(); // validated against createPaymentSchema
     return {
+      ...body,
       id: crypto.randomUUID(),
       status: "pending" as const,
       createdAt: new Date().toISOString(),
-      ...body,
     };
   },
 });
