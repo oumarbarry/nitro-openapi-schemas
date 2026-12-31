@@ -116,6 +116,8 @@ const nitroOpenAPISchemas: NitroModule = {
     // The static imports above make rolldown warn once per route that its lazy
     // import is ineffective (INEFFECTIVE_DYNAMIC_IMPORT). That is the documented
     // trade-off, so drop those warnings instead of flooding the build output.
+    // Apps without Valibot also get UNRESOLVED_IMPORT for the optional
+    // @valibot/to-json-schema import, on every dev rebuild: drop it too.
     nitro.options.rolldownConfig ||= {};
     nitro.options.rolldownConfig.plugins = [
       ...[nitro.options.rolldownConfig.plugins || []].flat(),
@@ -123,8 +125,9 @@ const nitroOpenAPISchemas: NitroModule = {
         name: "nitro-openapi-schemas:quiet",
         onLog: (_level, log) =>
           !(
-            log.code === "INEFFECTIVE_DYNAMIC_IMPORT" &&
-            log.message.includes("#nitro-openapi-schemas")
+            (log.code === "INEFFECTIVE_DYNAMIC_IMPORT" &&
+              log.message.includes("#nitro-openapi-schemas")) ||
+            (log.code === "UNRESOLVED_IMPORT" && log.message.includes("to-json-schema"))
           ),
       },
     ];

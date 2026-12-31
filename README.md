@@ -192,8 +192,6 @@ request.
 - One HTTP method per route file, as in Nitro's file routing.
 - Header parameter names are emitted as written in the schema, without case
   normalization.
-- In dev, the spec is cached after the first request: restart the server
-  after changing a schema in a route that was already loaded.
 - Response schemas go in `meta.openAPI.responses[status].schema`, since h3's
   `validate` has no `response` field.
 
