@@ -8,6 +8,13 @@ Nuxt 4 (`nitro-v2` dist-tag).
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-31
+
+### Changed
+
+- Published from GitHub Actions through npm trusted publishing, with a
+  provenance statement linking the package to its source commit and build.
+
 ## [3.1.1] - 2026-12-31
 
 ### Changed
@@ -118,7 +125,8 @@ First release of the Nitro v3 line.
 - Example Nitro app with a script that boots the built server and writes
   `openapi.json` for SDK generation.
 
-[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.1...HEAD
+[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.2...HEAD
+[3.1.2]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.1...v3.1.2
 [3.1.1]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.4...v3.1.0
 [3.0.4]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.3...v3.0.4
