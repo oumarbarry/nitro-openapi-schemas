@@ -67,6 +67,7 @@ const nitroOpenAPISchemas: NitroModule = {
       return [
         ...files.map((file, i) => `import h${i} from ${JSON.stringify(file)};`),
         `export const config = ${JSON.stringify({ info: options.info, servers: options.servers })};`,
+        `export const loadValibot = ${hasPackage("@valibot/to-json-schema") ? '() => import("@valibot/to-json-schema")' : "undefined"};`,
         "export const routes = [",
         ...entries.map(
           (h) =>
@@ -116,8 +117,6 @@ const nitroOpenAPISchemas: NitroModule = {
     // The static imports above make rolldown warn once per route that its lazy
     // import is ineffective (INEFFECTIVE_DYNAMIC_IMPORT). That is the documented
     // trade-off, so drop those warnings instead of flooding the build output.
-    // Apps without Valibot also get UNRESOLVED_IMPORT for the optional
-    // @valibot/to-json-schema import, on every dev rebuild: drop it too.
     nitro.options.rolldownConfig ||= {};
     nitro.options.rolldownConfig.plugins = [
       ...[nitro.options.rolldownConfig.plugins || []].flat(),
@@ -125,9 +124,8 @@ const nitroOpenAPISchemas: NitroModule = {
         name: "nitro-openapi-schemas:quiet",
         onLog: (_level, log) =>
           !(
-            (log.code === "INEFFECTIVE_DYNAMIC_IMPORT" &&
-              log.message.includes("#nitro-openapi-schemas")) ||
-            (log.code === "UNRESOLVED_IMPORT" && log.message.includes("to-json-schema"))
+            log.code === "INEFFECTIVE_DYNAMIC_IMPORT" &&
+            log.message.includes("#nitro-openapi-schemas")
           ),
       },
     ];
@@ -141,6 +139,16 @@ const nitroOpenAPISchemas: NitroModule = {
     addScalar(nitro, options);
   },
 };
+
+// Resolved from this package, where the app's optional peers are reachable.
+function hasPackage(name: string): boolean {
+  try {
+    import.meta.resolve(name);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function addScalar(nitro: Nitro, options: NitroOpenAPISchemasOptions): void {
   if (options.scalar === false) return;

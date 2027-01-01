@@ -59,6 +59,7 @@
     "obuild": "^0.4.37",
     "oxfmt": "^0.57.0",
     "oxlint": "^1.72.0",
+    "rolldown": "^1.6.0",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {

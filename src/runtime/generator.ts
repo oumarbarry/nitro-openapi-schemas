@@ -25,13 +25,15 @@ export interface RouteEntry {
 export interface GenerateOptions {
   info?: { title?: string; version?: string; description?: string };
   servers?: { url: string; description?: string }[];
+  // set by the module only when @valibot/to-json-schema is installed
+  loadValibot?: () => Promise<{ toStandardJsonSchema: (schema: any) => unknown }>;
 }
 
 export async function toOpenAPIDocument(
   entries: RouteEntry[],
   opts: GenerateOptions = {},
 ): Promise<Record<string, any>> {
-  const registry = new SchemaRegistry();
+  const registry = new SchemaRegistry(opts.loadValibot);
   const paths: Record<string, any> = {};
 
   for (const entry of entries) {
@@ -102,6 +104,10 @@ function isStandardSchema(value: unknown): value is StandardSchema {
  */
 class SchemaRegistry {
   components: Record<string, any> = {};
+  loadValibot: GenerateOptions["loadValibot"];
+  constructor(loadValibot?: GenerateOptions["loadValibot"]) {
+    this.loadValibot = loadValibot;
+  }
   // schema identity → result, one map per io direction
   #seen = { input: new Map<StandardSchema, any>(), output: new Map<StandardSchema, any>() };
 
@@ -114,7 +120,7 @@ class SchemaRegistry {
     const cached = seen.get(schema);
     if (cached) return cached;
 
-    let { json, name } = await convert(schema, io);
+    let { json, name } = await convert(schema, io, this.loadValibot);
     // zod 4.6+ emits a named root schema as `{ $ref: "#/$defs/<id>", $defs }`:
     // unwrap it, otherwise the component below would be a $ref to itself
     if (name && json.$ref === `#/$defs/${name}` && json.$defs?.[name]) {
@@ -194,6 +200,7 @@ const LIBRARY_OPTIONS: Record<string, unknown> = {
 async function convert(
   schema: StandardSchema,
   io: "input" | "output",
+  loadValibot?: GenerateOptions["loadValibot"],
 ): Promise<{ json: any; name?: string }> {
   const std = schema["~standard"] as any;
 
@@ -215,18 +222,27 @@ async function convert(
   const vendor = std.vendor;
   switch (vendor) {
     case "valibot": {
-      // optional dependency, only needed if the app uses valibot
-      // (specifier split so the bundler doesn't try to resolve it)
+      // Optional dependency: the module only wires the import when the app
+      // has it installed, so apps without it never reference it.
       // @valibot/to-json-schema@1.5+ ships toStandardJsonSchema(), a
       // spec-compliant wrapper (the plain toJsonSchema() export predates it
       // and doesn't implement the spec). The wrapper strips the schema down
       // to just `~standard`, so v.metadata({ id }) must be read from the
       // raw schema's pipe before wrapping. It isn't recoverable after.
-      const { toStandardJsonSchema } = await import("@valibot/" + "to-json-schema");
+      if (!loadValibot) {
+        throw new Error(
+          "[openapi] Valibot schemas need @valibot/to-json-schema: install it next to valibot.",
+        );
+      }
+      const { toStandardJsonSchema } = await loadValibot();
       const name = (schema as any).pipe?.find((a: any) => a.kind === "metadata")?.metadata?.id as
         | string
         | undefined;
-      const { json } = await convert(toStandardJsonSchema(schema) as StandardSchema, io);
+      const { json } = await convert(
+        toStandardJsonSchema(schema) as StandardSchema,
+        io,
+        loadValibot,
+      );
       return { json, name };
     }
     case "arktype": {
