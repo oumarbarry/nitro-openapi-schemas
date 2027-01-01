@@ -7,7 +7,7 @@
 Schema-driven OpenAPI for [Nitro](https://nitro.build). The Zod, Valibot or
 ArkType schema that validates a route at runtime also documents it: every
 handler with `validate` schemas or `meta.openAPI` ends up in `/_openapi.json`,
-with a Scalar UI at `/_scalar`. Nothing is declared twice: `nitro build`
+with a Scalar UI at `/_scalar` in dev. Nothing is declared twice: `nitro build`
 loads the real handlers once and writes the spec as a static file.
 
 ```
@@ -47,7 +47,7 @@ export default defineConfig({
     info: { title: "Payments API", version: "1.0.0" },
     // servers: [{ url: "https://api.example.com" }],
     // route: "/_openapi.json",  // default
-    // scalar: true,             // default, Scalar UI at /_scalar
+    // scalar: true,             // Scalar UI at /_scalar, default dev only
     // mode: "build",            // default, see below
   },
 });
@@ -79,7 +79,7 @@ export default defineValidatedHandler({
 });
 ```
 
-Start the server and open `/_scalar`, or fetch `/_openapi.json`. Path
+Start the dev server and open `/_scalar`, or fetch `/_openapi.json`. Path
 parameters are documented from the route pattern, so a plain `defineHandler`
 with `meta` is enough for a route without validation.
 
