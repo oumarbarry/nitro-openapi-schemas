@@ -8,8 +8,16 @@
  * App routes import it from `nitro-openapi-schemas/h3`, the v2 counterpart
  * of `nitro/h3` on the v3 line.
  */
-import { createError, defineEventHandler, getQuery, getRequestHeaders, readBody } from "h3";
+import {
+  createError,
+  defineEventHandler,
+  getQuery,
+  getRequestHeader,
+  getRequestHeaders,
+  readBody,
+} from "h3";
 import type {
+  H3Event,
   EventHandler,
   EventHandlerObject,
   EventHandlerRequest,
@@ -58,23 +66,50 @@ export function defineValidatedHandler<
   const handler = defineEventHandler<Request, any>({
     ...def,
     handler: async (event) => {
+      // Each validated part is written back where h3 reads it, so handlers
+      // get the schema's output (defaults, coercions, unknown keys stripped),
+      // as h3 v2 does natively.
       if (validate?.query) {
-        await validatePart(validate.query, getQuery(event), "query");
+        const query = await validatePart(validate.query, getQuery(event), "query");
+        setQuery(event, query);
       }
       if (validate?.headers) {
-        await validatePart(validate.headers, getRequestHeaders(event), "headers");
+        const headers = await validatePart(validate.headers, getRequestHeaders(event), "headers");
+        for (const [name, value] of Object.entries((headers as object) ?? {})) {
+          if (value !== undefined) event.node.req.headers[name.toLowerCase()] = String(value);
+        }
       }
-      if (validate?.body && event.method !== "GET" && event.method !== "HEAD") {
+      if (validate?.body && PAYLOAD_METHODS.has(event.method)) {
+        // JSON only, like the spec: a plain HTML form (urlencoded, multipart,
+        // text/plain) needs no CORS preflight and would allow CSRF.
+        if (!JSON_TYPE.test(getRequestHeader(event, "content-type") || "")) {
+          throw createError({ status: 415, statusMessage: "Unsupported Media Type" });
+        }
         const body = await validatePart(validate.body, await readBody(event), "body");
-        // h3 v1 caches the parsed body here: store the validated value so a
-        // later readBody(event) gets it (unknown keys stripped, coercions
-        // applied), as h3 v2 does natively.
-        (event.node.req as any)[Symbol.for("h3ParsedBody")] = body;
+        const req = event.node.req as any;
+        req[Symbol.for("h3ParsedBody")] = body;
+        req[Symbol.for("h3RawBody")] = Promise.resolve(Buffer.from(JSON.stringify(body ?? null)));
       }
       return def.handler(event);
     },
   });
   return Object.assign(handler, { validate, meta });
+}
+
+const PAYLOAD_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const JSON_TYPE = /^application\/([\w.+-]+\+)?json\s*(;|$)/i;
+
+function setQuery(event: H3Event, query: unknown): void {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries((query as object) ?? {})) {
+    for (const item of [value].flat()) {
+      if (item !== undefined) params.append(key, String(item));
+    }
+  }
+  const search = params.toString() ? `?${params}` : "";
+  const withSearch = (url: string) => url.split("?")[0] + search;
+  event._path = withSearch(event.path);
+  event.node.req.url = withSearch(event.node.req.url || "/");
 }
 
 async function validatePart(
@@ -88,7 +123,13 @@ async function validatePart(
       status: 400,
       statusMessage: "Validation Error",
       message: `Invalid ${part}`,
-      data: result.issues,
+      // Only message and path keys: some libraries (Valibot) put the whole
+      // parent input in each issue, which for headers means cookies and
+      // authorization would be echoed back to the client.
+      data: result.issues.map((issue: any) => ({
+        message: issue.message,
+        path: issue.path?.map((p: any) => (typeof p === "object" && p ? p.key : p)),
+      })),
     });
   }
   return result.value;

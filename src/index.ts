@@ -6,7 +6,10 @@ import type { Nitro, NitroModule } from "nitropack/types";
 export interface NitroOpenAPISchemasOptions {
   /** Route serving the generated spec. Default: `/_openapi.json` */
   route?: string;
-  /** Mount Nitro's Scalar UI at `/_scalar` on top of the spec. Default: true */
+  /**
+   * Mount Nitro's Scalar UI at `/_scalar` on top of the spec. Default: dev
+   * only, like Nitro's own OpenAPI UI. `true` also serves it in production.
+   */
   scalar?: boolean;
   /** OpenAPI info object (title, version, description). */
   info?: { title?: string; version?: string; description?: string };
@@ -57,9 +60,13 @@ const nitroOpenAPISchemas: NitroModule = {
     const virtualModule = () => {
       // scannedHandlers = nitro's own routes/ + api/ scan; options.handlers =
       // everything registered programmatically (this is how Nuxt injects server/)
+      // nitropack drops handlers whose env (`x.dev.get.ts`, preset names)
+      // does not match the build; do the same so dev-only routes stay out.
+      const envs = new Set([nitro.options.dev ? "dev" : "prod", nitro.options.preset]);
       const entries = [...nitro.scannedHandlers, ...nitro.options.handlers].filter(
         (h) =>
           h.route &&
+          (!h.env || [h.env].flat().some((env) => envs.has(env))) &&
           !h.middleware &&
           h.route !== specRoute &&
           !h.route.startsWith("/_") &&
@@ -136,7 +143,7 @@ function hasPackage(name: string): boolean {
 }
 
 function addScalar(nitro: Nitro, options: NitroOpenAPISchemasOptions): void {
-  if (options.scalar === false) return;
+  if (!(options.scalar ?? nitro.options.dev)) return;
   // Reuse Nitro's own Scalar UI, it defaults to ./_openapi.json when
   // runtimeConfig has no openAPI override.
   nitro.options.handlers.push({

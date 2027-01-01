@@ -7,7 +7,7 @@
 Schema-driven OpenAPI for [Nitro](https://nitro.build). The Zod, Valibot or
 ArkType schema that validates a route at runtime also documents it: every
 handler with `validate` schemas or `meta.openAPI` ends up in `/_openapi.json`,
-with a Scalar UI at `/_scalar`. Nothing is declared twice: the build loads
+with a Scalar UI at `/_scalar` in dev. Nothing is declared twice: the build loads
 the real handlers once and writes the spec as a static file.
 
 ```
@@ -49,7 +49,7 @@ export default defineNitroConfig({
     info: { title: "Payments API", version: "1.0.0" },
     // servers: [{ url: "https://api.example.com" }],
     // route: "/_openapi.json",  // default
-    // scalar: true,             // default, Scalar UI at /_scalar
+    // scalar: true,             // Scalar UI at /_scalar, default dev only
     // mode: "build",            // default, see below
   },
 });
@@ -69,8 +69,10 @@ export default defineNuxtConfig({
 
 Then write routes with `defineValidatedHandler` from `nitro-openapi-schemas/h3`.
 It validates `query`, `headers` and `body` through each schema's own
-`~standard.validate` (400 with the issues in `data` on failure, body skipped
-for GET and HEAD) and documents them. `meta.openAPI` is merged into the
+`~standard.validate` and documents them. On failure it answers 400 with each
+issue's `message` and `path` in `data`. A body is validated on POST, PUT,
+PATCH and DELETE, and must be JSON: other content types get 415, so a plain
+HTML form cannot post to the route from another site. `meta.openAPI` is merged into the
 operation, and a `schema` on a response is converted too:
 
 ```ts
@@ -95,9 +97,11 @@ export default defineValidatedHandler({
 });
 ```
 
-`readBody` returns the parsed body as it was sent, not the schema's output, so
-defaults and coercions declared in the schema are not applied to it. Start the
-server and open `/_scalar`, or fetch `/_openapi.json`. Path parameters are
+The handler then reads the schema's output, as with h3 v2: `readBody`,
+`readRawBody`, `getQuery` and `getHeader` return the validated values, with
+defaults applied and unknown keys stripped. Query values are strings again,
+since they go back into the URL. Start the dev server and open `/_scalar`, or
+fetch `/_openapi.json`. Path parameters are
 documented from the route pattern, so `defineValidatedHandler` with only `meta`
 is enough for a route without validation.
 
