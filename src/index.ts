@@ -70,6 +70,7 @@ const nitroOpenAPISchemas: NitroModule = {
       return [
         ...files.map((file, i) => `import h${i} from ${JSON.stringify(file)};`),
         `export const config = ${JSON.stringify({ info: options.info, servers: options.servers })};`,
+        `export const loadValibot = ${hasPackage("@valibot/to-json-schema") ? '() => import("@valibot/to-json-schema")' : "undefined"};`,
         "export const routes = [",
         ...entries.map(
           (h) =>
@@ -123,6 +124,16 @@ const nitroOpenAPISchemas: NitroModule = {
     addScalar(nitro, options);
   },
 };
+
+// Resolved from this package, where the app's optional peers are reachable.
+function hasPackage(name: string): boolean {
+  try {
+    import.meta.resolve(name);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function addScalar(nitro: Nitro, options: NitroOpenAPISchemasOptions): void {
   if (options.scalar === false) return;
