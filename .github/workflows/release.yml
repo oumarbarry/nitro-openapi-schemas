@@ -32,15 +32,14 @@ jobs:
           test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != package.json $version"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      # same checks as ci.yml
-      - run: bun install
-      - run: bun install --force
+      # Lockfile-pinned install, then pack right after the build: the
+      # examples (Nitro/Nuxt apps and their dependency trees) are not run
+      # here, so no code outside the pinned toolchain touches dist/.
+      # ci.yml runs them on the same commit.
+      - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run build
       - run: bunx publint
-      - run: bun run openapi
-      - run: npm run openapi:nuxt4 --if-present
-
       - run: npm pack --ignore-scripts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -62,8 +61,8 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      # trusted publishing needs npm 11.5.1+, dist-tags over OIDC 11.21+
-      - run: npm install -g npm@latest --ignore-scripts
+      # trusted publishing needs npm 11.5.1+, dist-tags over OIDC 11.21+ / 12.2+
+      - run: npm install -g npm@12.2.3 --ignore-scripts
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package
