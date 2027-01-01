@@ -243,6 +243,8 @@ async function convert(
         io,
         loadValibot,
       );
+      // the converter copies v.metadata() into the schema, id included
+      if (name && json.id === name) delete json.id;
       return { json, name };
     }
     case "arktype": {
