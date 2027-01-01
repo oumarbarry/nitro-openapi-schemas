@@ -8,6 +8,24 @@ Nuxt 4 (`nitro-v2` dist-tag).
 
 ## [Unreleased]
 
+## [3.2.0] - 2027-01-01
+
+### Changed
+
+- The Scalar UI is served in dev only by default, like Nitro's own OpenAPI
+  UI: it loads an unpinned script from a CDN on the app's origin. Set
+  `scalar: true` to keep it in production. The prerendered spec file is still
+  served.
+
+### Fixed
+
+- `@valibot/to-json-schema` is only referenced when it is installed: apps
+  without it no longer get an unresolved import warning on every build and
+  dev rebuild, and a Valibot schema without it fails with an install hint.
+  Named Valibot schemas no longer carry a stray `id` key.
+- Examples spread the request body before server-set fields.
+- README: the spec follows schema edits in dev, no restart needed.
+
 ## [3.1.2] - 2026-12-31
 
 ### Changed
@@ -125,7 +143,8 @@ First release of the Nitro v3 line.
 - Example Nitro app with a script that boots the built server and writes
   `openapi.json` for SDK generation.
 
-[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.2...HEAD
+[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.2...v3.2.0
 [3.1.2]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.1...v3.1.2
 [3.1.1]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v3.0.4...v3.1.0
