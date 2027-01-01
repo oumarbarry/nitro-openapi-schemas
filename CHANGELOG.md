@@ -8,6 +8,39 @@ Nuxt 4 (`nitro-v2` dist-tag).
 
 ## [Unreleased]
 
+## [2.2.0] - 2027-01-01
+
+### Security
+
+- `defineValidatedHandler` (`nitro-openapi-schemas/h3`): handlers now read the
+  validated values, as with h3 v2. `readBody`, `readRawBody`, `getQuery` and
+  `getHeader` return the schema's output, with defaults applied and unknown
+  keys stripped. Before, the raw request went through, so a key the schema
+  should strip (such as `admin`) reached the handler.
+- Validated bodies must be JSON, other content types get 415: a plain HTML
+  form needs no CORS preflight and could post to the route from another site.
+- Validation errors only return each issue's `message` and `path`. Valibot
+  puts the whole parent input in its issues, which for a headers schema sent
+  the request's cookies and authorization header back to the client.
+- Handlers scoped to another environment (`x.get.dev.ts`) stay out of the
+  spec and of the production bundle.
+
+### Changed
+
+- The Scalar UI is served in dev only by default, like Nitro's own OpenAPI
+  UI. Set `scalar: true` to keep it in production. The prerendered spec file
+  is still served.
+- Bodies are validated on POST, PUT, PATCH and DELETE only, so CORS preflight
+  requests on a validated route work.
+
+### Fixed
+
+- `@valibot/to-json-schema` is only referenced when it is installed: apps
+  without it no longer get an unresolved import, and a Valibot schema without
+  it fails with an install hint. Named Valibot schemas no longer carry a
+  stray `id` key.
+- README: the spec follows schema edits in dev, no restart needed.
+
 ## [2.1.1] - 2026-12-31
 
 ### Changed
@@ -100,7 +133,8 @@ First release of the Nitro v2 and Nuxt 4 line (`nitropack` 2.x, h3 1.x).
 - Example Nitro app and example Nuxt 4 app, each with a script that boots the
   built server and writes `openapi.json` for SDK generation.
 
-[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.1.1...nitro-v2
+[Unreleased]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.2.0...nitro-v2
+[2.2.0]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.3...v2.1.0
 [2.0.3]: https://github.com/oumarbarry/nitro-openapi-schemas/compare/v2.0.2...v2.0.3
